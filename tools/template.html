@@ -121,17 +121,17 @@
       .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .toolbar .hint { margin-inline-start: auto; font-size: .8rem; color: var(--muted); }
 
-      #map {
+      #map, #flights-map {
         --ocean: light-dark(oklch(94% 0.03 265), oklch(19% 0.035 275));
         --land: light-dark(oklch(86% 0.02 275), oklch(29% 0.03 280));
         inline-size: 100%; block-size: auto; aspect-ratio: 960 / 500; display: block;
         border-radius: 1.1rem; overflow: hidden; background: var(--ocean);
         border: 1px solid var(--border);
       }
-      #map .sphere { fill: var(--ocean); }
-      #map .grat { fill: none; stroke: color-mix(in oklab, var(--fg) 7%, transparent); stroke-width: .5; vector-effect: non-scaling-stroke; }
-      #map .land path { fill: var(--land); }
-      #map .borders { fill: none; stroke: var(--ocean); stroke-width: .6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+      :is(#map, #flights-map) .sphere { fill: var(--ocean); }
+      :is(#map, #flights-map) .grat { fill: none; stroke: color-mix(in oklab, var(--fg) 7%, transparent); stroke-width: .5; }
+      :is(#map, #flights-map) .land { fill: var(--land); }
+      :is(#map, #flights-map) .borders { fill: none; stroke: var(--ocean); stroke-width: .6; stroke-linejoin: round; }
       #map .visited path {
         fill: url(#vis); fill-opacity: .8; stroke: var(--ocean); stroke-width: .6; vector-effect: non-scaling-stroke;
         transition: fill-opacity .2s;
@@ -162,7 +162,39 @@
       .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem 2rem; padding: .25rem .5rem .5rem; }
       .group h3 { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-block-end: .6rem; font-weight: 600; }
       .group ul { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+      /* ---- Flights ---- */
+      .flight-card { display: grid; gap: 1rem; padding: clamp(.75rem, 2vw, 1.25rem); }
+      #flights-map .arc {
+        fill: none; stroke: var(--accent); stroke-width: calc(var(--w, 1.2) * var(--k, .92)); stroke-linecap: round;
+        opacity: .75; transition: opacity .3s, stroke .3s;
+        stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: calc(var(--i) * 45ms);
+        mix-blend-mode: light-dark(multiply, screen);
+      }
+      #flights-map .arc:hover { opacity: 1; stroke: var(--accent-2); stroke-width: calc((var(--w) + 1.5) * var(--k, .92)); }
+      #flights-map.filtered .arc:not(.on) { opacity: .08; }
+      #flights-map.filtered .arc.on { opacity: 1; stroke: var(--accent-2); }
+      #flights-map .node circle { fill: white; stroke: var(--accent); stroke-width: 2px; vector-effect: non-scaling-stroke; transition: opacity .3s; }
+      #flights-map .node text {
+        font-size: 9px; font-weight: 600; text-anchor: middle; fill: var(--fg); paint-order: stroke; stroke: var(--ocean); stroke-width: 3px; stroke-linejoin: round;
+        opacity: 0; transition: opacity .2s; pointer-events: none;
+      }
+      #flights-map .node:hover text, #flights-map .node.hl text { opacity: 1; }
+      #flights-map.filtered .node:not(.on) { opacity: .25; }
+      #flights-map.filtered .node.on text { opacity: 1; }
+      #flights-map .node { transition: opacity .3s; }
+      .chip .count { opacity: .6; font-variant-numeric: tabular-nums; margin-inline-start: .15rem; }
+      .caption { font-size: .85rem; color: var(--muted); min-block-size: 1.4em; }
+      .caption b { color: var(--fg); }
+      .bars { display: grid; gap: .45rem; padding: .25rem .5rem .5rem; }
+      .bars li { display: grid; grid-template-columns: 9.5rem 1fr 2rem; align-items: center; gap: .75rem; font-size: .85rem; }
+      .bars i { block-size: .5rem; border-radius: 99px; background: var(--surface); position: relative; overflow: hidden; }
+      .bars i::after { content: ""; position: absolute; inset: 0; inline-size: calc(var(--v) * 100%); border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+      .bars b { text-align: end; font-variant-numeric: tabular-nums; }
+      @media (max-width: 30rem) { .bars li { grid-template-columns: 7rem 1fr 1.5rem; } }
     }
+
+    @keyframes draw { to { stroke-dashoffset: 0; } }
 
     @keyframes rise { from { opacity: 0; translate: 0 1.5rem; scale: .97; } }
     @keyframes spin { to { --angle: 360deg; } }
@@ -176,6 +208,7 @@
   </style>
 </head>
 <body>
+  {{DEFS}}
   <div class="page">
     <header class="card hero">
       <p class="badge">Site under construction</p>
@@ -186,6 +219,7 @@
         <a href="https://github.com/imdeep2905">GitHub</a>
         <a href="https://www.linkedin.com/in/deep-raval">LinkedIn</a>
         <a href="#places">Places I've been&nbsp;↓</a>
+        <a href="#flights">Flights&nbsp;↓</a>
       </nav>
     </header>
 
@@ -208,6 +242,27 @@
         <div class="groups">
         {{GROUPS}}
         </div>
+      </div>
+    </section>
+    <section class="section" id="flights" aria-labelledby="flights-title">
+      <div class="section-head">
+        <p class="eyebrow">Travel</p>
+        <h2 id="flights-title">Every flight I've taken</h2>
+        <p>{{FLIGHT_TOTAL}} flights, drawn as the shortest path over the globe. Pick an airline to see only its routes; thicker lines mean I've flown that route more than once.</p>
+      </div>
+      <div class="stats">
+        {{FLIGHT_STATS}}
+      </div>
+      <div class="card flight-card">
+        <div class="toolbar" role="group" aria-label="Filter by airline">
+        <button type="button" class="chip" data-airline="" aria-pressed="true">All airlines</button>
+        {{AIRLINE_CHIPS}}
+        </div>
+        {{FLIGHT_MAP}}
+        <p class="caption" id="fcap" aria-live="polite">Hover a route or an airport for details.</p>
+        <ul class="bars" aria-label="Flights per airline">
+          {{AIRLINE_BARS}}
+        </ul>
       </div>
     </section>
   </div>
@@ -271,6 +326,67 @@
         pin.addEventListener('pointerleave', () => c.classList.remove('hover'));
       });
 
+      new ResizeObserver(render).observe(svg);
+      render();
+    })();
+
+    (() => {
+      const svg = document.getElementById('flights-map');
+      const chips = [...document.querySelectorAll('[data-airline]')];
+      const arcs = [...svg.querySelectorAll('.arc')];
+      const nodes = [...svg.querySelectorAll('.node')];
+      const cap = document.getElementById('fcap');
+      const idle = cap.textContent;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const WORLD = [0, 0, 960, 500];
+      let cur = WORLD.slice(), target = WORLD.slice(), raf = 0;
+
+      function render() {
+        svg.setAttribute('viewBox', cur.map((n) => n.toFixed(2)).join(' '));
+        const s = cur[2] / svg.clientWidth; // user units per CSS px: keeps dots, labels and line widths constant on screen
+        svg.style.setProperty('--k', s.toFixed(4));
+        for (const n of nodes) n.setAttribute('transform', `translate(${n.dataset.x} ${n.dataset.y}) scale(${s})`);
+      }
+      function tick() {
+        let done = true;
+        for (let i = 0; i < 4; i++) {
+          const d = target[i] - cur[i];
+          if (Math.abs(d) > 0.01) { cur[i] += d * 0.14; done = false; } else cur[i] = target[i];
+        }
+        render();
+        raf = done ? 0 : requestAnimationFrame(tick);
+      }
+      function go(box) {
+        target = box;
+        if (reduce) { cur = box.slice(); render(); return; }
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+      function fit(set) {
+        const pts = nodes.filter((n) => set.has(n.dataset.code)).map((n) => [+n.dataset.x, +n.dataset.y]);
+        if (!pts.length) return WORLD;
+        const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+        let w = (Math.max(...xs) - Math.min(...xs)) * 1.5, h = (Math.max(...ys) - Math.min(...ys)) * 1.5;
+        w = Math.max(w, 120); h = Math.max(h, 120 * 500 / 960);
+        const r = 960 / 500; if (w / h < r) w = h * r; else h = w / r;
+        if (w >= 960) return WORLD;
+        const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        return [Math.min(Math.max(cx - w / 2, 0), 960 - w), Math.min(Math.max(cy - h / 2, 0), 500 - h), w, h];
+      }
+
+      chips.forEach((c) => c.addEventListener('click', () => {
+        const a = c.dataset.airline;
+        chips.forEach((o) => o.setAttribute('aria-pressed', String(o === c)));
+        svg.classList.toggle('filtered', !!a);
+        const hit = new Set();
+        arcs.forEach((p) => {
+          const on = !!a && p.dataset.a.split(' ').includes(a);
+          p.classList.toggle('on', on);
+          if (on) { hit.add(p.dataset.from); hit.add(p.dataset.to); }
+        });
+        nodes.forEach((n) => n.classList.toggle('on', hit.has(n.dataset.code)));
+        cap.innerHTML = a ? `<b>${c.dataset.name}</b> · ${c.dataset.n} flight${c.dataset.n === '1' ? '' : 's'} · ${hit.size} airports` : idle;
+        go(a ? fit(hit) : WORLD);
+      }));
       new ResizeObserver(render).observe(svg);
       render();
     })();
