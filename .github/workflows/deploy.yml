@@ -1,4 +1,4 @@
-# Builds index.html from tools/ and publishes it to the gh-pages branch,
+# Builds the site from tools/ into dist/ and publishes it to the gh-pages branch,
 # which GitHub Pages serves. Triggered on every push to master.
 name: Deploy site
 
@@ -35,14 +35,13 @@ jobs:
       - name: Publish to gh-pages
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/site"
-          cp index.html "$RUNNER_TEMP/site/"
-          touch "$RUNNER_TEMP/site/.nojekyll"
+          cp -a dist "$RUNNER_TEMP/site"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch --depth=1 origin gh-pages
           git checkout -f -B gh-pages FETCH_HEAD
           git rm -rq --ignore-unmatch .
+          git clean -fdxq
           cp -a "$RUNNER_TEMP/site/." .
           git add -A
           if git diff --cached --quiet; then
