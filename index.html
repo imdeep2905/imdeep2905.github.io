@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Deep Raval</title>
+  <meta name="description" content="Deep Raval — Software Engineer at Stripe">
+  <meta property="og:title" content="Deep Raval">
+  <meta property="og:description" content="Software Engineer at Stripe">
+  <style>
+    @layer reset, base, components;
+
+    @property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+    @layer reset {
+      *, *::before, *::after { box-sizing: border-box; }
+      body, h1, p { margin: 0; }
+    }
+
+    @layer base {
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(oklch(98% 0.01 280), oklch(14% 0.02 280));
+        --fg: light-dark(oklch(22% 0.03 280), oklch(94% 0.01 280));
+        --muted: light-dark(oklch(48% 0.03 280), oklch(72% 0.03 280));
+        --accent: light-dark(oklch(55% 0.24 285), oklch(75% 0.17 285));
+        --accent-2: light-dark(oklch(65% 0.22 330), oklch(78% 0.16 330));
+        --surface: color-mix(in oklab, var(--fg) 6%, transparent);
+        --border: color-mix(in oklab, var(--fg) 14%, transparent);
+        font-family: ui-sans-serif, system-ui, "Inter", sans-serif;
+        font-optical-sizing: auto;
+        accent-color: var(--accent);
+      }
+      body {
+        min-block-size: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: clamp(1rem, 5vw, 3rem);
+        background:
+          radial-gradient(60rem 40rem at 15% 0%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 60%),
+          radial-gradient(50rem 40rem at 90% 100%, color-mix(in oklab, var(--accent-2) 20%, transparent), transparent 60%),
+          var(--bg);
+        color: var(--fg);
+        line-height: 1.5;
+      }
+      ::selection { background: color-mix(in oklab, var(--accent) 35%, transparent); }
+    }
+
+    @layer components {
+      .card {
+        inline-size: min(100%, 38rem);
+        padding: clamp(1.5rem, 5vw, 3rem);
+        border-radius: 1.75rem;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        backdrop-filter: blur(24px) saturate(1.4);
+        box-shadow: 0 1px 0 color-mix(in oklab, white 25%, transparent) inset,
+                    0 30px 80px -30px color-mix(in oklab, var(--accent) 45%, transparent);
+        display: grid;
+        gap: 1.25rem;
+        animation: rise .8s cubic-bezier(.2, .8, .2, 1) both;
+      }
+      .badge {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .35rem .8rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        font-size: .8rem;
+        color: var(--muted);
+      }
+      .badge::before {
+        content: "";
+        inline-size: .5rem;
+        block-size: .5rem;
+        border-radius: 50%;
+        background: oklch(72% 0.19 150);
+        box-shadow: 0 0 0 0 oklch(72% 0.19 150 / .6);
+        animation: pulse 2s infinite;
+      }
+      h1 {
+        font-size: clamp(2.75rem, 9vw + 1rem, 5rem);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+        background: conic-gradient(from var(--angle) at 30% 50%, var(--accent), var(--accent-2), var(--accent));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: spin 8s linear infinite;
+      }
+      .role { font-size: clamp(1.1rem, 2vw + .8rem, 1.5rem); text-wrap: pretty; }
+      .role b { font-weight: 650; }
+      .note { color: var(--muted); text-wrap: pretty; }
+      .links { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-start: .5rem; }
+      .links a {
+        padding: .65rem 1.1rem;
+        border-radius: .85rem;
+        border: 1px solid var(--border);
+        color: inherit;
+        text-decoration: none;
+        font-weight: 500;
+        transition: translate .2s, background .2s, border-color .2s;
+      }
+      .links a:hover, .links a:focus-visible {
+        translate: 0 -2px;
+        background: color-mix(in oklab, var(--accent) 14%, transparent);
+        border-color: var(--accent);
+        outline: none;
+      }
+    }
+
+    @keyframes rise { from { opacity: 0; translate: 0 1.5rem; scale: .97; } }
+    @keyframes spin { to { --angle: 360deg; } }
+    @keyframes pulse { 70% { box-shadow: 0 0 0 .5rem transparent; } to { box-shadow: 0 0 0 0 transparent; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="badge">Site under construction</p>
+    <h1>Deep Raval</h1>
+    <p class="role">Software Engineer at <b>Stripe</b>.</p>
+    <p class="note">A proper site is on the way. Until then, you can find my work on GitHub.</p>
+    <nav class="links" aria-label="Links">
+      <a href="https://github.com/imdeep2905">GitHub</a>
+      <a href="https://www.linkedin.com/in/deep-raval">LinkedIn</a>
+    </nav>
+  </main>
+</body>
+</html>
