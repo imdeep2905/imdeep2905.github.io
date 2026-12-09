@@ -16,11 +16,15 @@ const f50 = feature(topo50, topo50.objects.countries).features;
 
 let land = '', hit = '';
 for (const f of f110) {
+  if (visited[+f.id]) continue;
+  const d = path(f);
+  if (d) land += `<path d="${d}"/>`;
+}
+// Visited countries use the detailed 50m shapes (this also catches tiny ones like Singapore).
+for (const f of f50) {
   const v = visited[+f.id];
-  const d = path(v ? f50.find((x) => +x.id === +f.id) : f);
-  if (!d) continue;
-  if (v) hit += `<path d="${d}"><title>${v}</title></path>`;
-  else land += `<path d="${d}"/>`;
+  if (!v) continue;
+  hit += `<path d="${path(f)}"><title>${v}</title></path>`;
 }
 const borders = path(mesh(topo, topo.objects.countries, (a, b) => a !== b));
 const sphere = path({ type: 'Sphere' });
