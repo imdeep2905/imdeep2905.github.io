@@ -7,6 +7,7 @@ export const visited = { 124: 'Canada', 840: 'United States', 356: 'India', 702:
 export const places = [
   { id: 'toronto', name: 'Toronto', country: 'Canada', ll: [-79.38, 43.65], zoom: 70, side: 'r' },
   { id: 'kitchener', name: 'Kitchener', country: 'Canada', ll: [-80.49, 43.45], zoom: 20, side: 'b' },
+  { id: 'niagara', name: 'Niagara Falls', country: 'Canada', ll: [-79.07, 43.09], zoom: 20, side: 'r' },
   { id: 'london', name: 'London, ON', country: 'Canada', ll: [-81.25, 42.98], zoom: 20, side: 'l' },
   { id: 'montreal', name: 'Montreal', country: 'Canada', ll: [-73.57, 45.5], zoom: 40, side: 'r' },
   { id: 'tadoussac', name: 'Tadoussac', country: 'Canada', ll: [-69.72, 48.14], zoom: 40, side: 'r' },
@@ -36,7 +37,7 @@ export const views = [
   { key: 'world', label: 'World' },
   { key: 'na', label: 'North America', fit: ['toronto', 'montreal', 'quebec', 'vancouver', 'edmonton', 'calgary', 'nyc', 'sf', 'seattle', 'vegas'], pad: 0.15, minW: 180 },
   { key: 'wc', label: 'Western Canada', fit: ['vancouver', 'edmonton', 'calgary', 'banff'], pad: 0.4, minW: 60 },
-  { key: 'ec', label: 'Eastern Canada', fit: ['london', 'toronto', 'montreal', 'quebec', 'tadoussac'], pad: 0.4, minW: 60 },
+  { key: 'ec', label: 'Eastern Canada', fit: ['london', 'niagara', 'toronto', 'montreal', 'quebec', 'tadoussac'], pad: 0.4, minW: 60 },
   { key: 'in', label: 'India', fit: ['delhi', 'manali', 'mumbai', 'ahmedabad', 'godhra', 'baroda'], pad: 0.5, minW: 90 },
   { key: 'gj', label: 'Gujarat', fit: ['ahmedabad', 'godhra', 'baroda'], pad: 0.8, minW: 16 },
   { key: 'sea', label: 'Southeast Asia', fit: ['singapore', 'kl', 'genting'], pad: 0.6, minW: 60 },
