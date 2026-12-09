@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07090f">
+  <title>Flights · Deep Raval</title>
+  <meta name="description" content="All 38 flights I've taken, traced across the globe.">
+  <meta property="og:title" content="Flights · Deep Raval">
+  <meta property="og:description" content="All 38 flights I've taken, traced across the globe.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop stop-color='%23ffb36b'/%3E%3Cstop offset='1' stop-color='%23ff7a66'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css?v=4ced832b">
+</head>
+<body class="page-flights">
+  <header class="nav">
+    <a class="brand" href="/"><span class="dot"></span><span>Deep Raval</span></a>
+    <nav class="tabs" aria-label="Sections"><a href="/">Home</a><a href="/places/">Places</a><a href="/flights/" aria-current="page"><span class="pill"></span>Flights</a></nav>
+    <div class="social">
+      <a href="https://github.com/imdeep2905" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+      <a href="https://www.linkedin.com/in/deep-raval" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
+    </div>
+  </header>
+  <main class="explorer">
+    <section class="stage" aria-label="Globe">
+      <canvas id="globe" role="img" aria-label="Globe with every flight I've taken drawn as arcs. Use the airline list and flight log to explore."></canvas>
+      <div class="tip" id="tip"></div>
+      <div class="controls">
+        <button type="button" class="ctl" id="play" aria-pressed="true" aria-label="Animate flights" title="Animate flights"><svg class="off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1"/><rect x="13.5" y="5.5" width="4" height="13" rx="1"/></svg></button>
+        <button type="button" class="ctl" id="zin" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="ctl" id="zout" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" class="ctl" id="reset" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+      </div>
+      <p class="hint" id="hint">Drag to spin · Scroll to zoom · Tap an airport</p>
+    </section>
+    <aside class="panel">
+      <div class="rise">
+        <p class="kicker">Logbook</p>
+        <h1>Every <em class="grad">flight</em></h1>
+        <p class="intro">38 flights, each drawn along the shortest path over the globe. Filter by airline, tap an airport, or pick a flight from the log.</p>
+      </div>
+      <div class="stats rise" style="--d:1">
+        <div class="stat"><b data-count="38" data-dec="0" data-suffix="">38</b><span>flights</span></div>
+        <div class="stat"><b data-count="19" data-dec="0" data-suffix="">19</b><span>airports</span></div>
+        <div class="stat"><b data-count="12" data-dec="0" data-suffix="">12</b><span>airlines</span></div>
+        <div class="stat"><b data-count="8" data-dec="0" data-suffix="">8</b><span>countries</span></div>
+        <div class="stat"><b data-count="139323" data-dec="0" data-suffix="">139,323</b><span>km flown</span></div>
+        <div class="stat"><b data-count="3.4765472803173076" data-dec="1" data-suffix="×">3.5×</b><span>times round Earth</span></div>
+      </div>
+      <ul class="facts rise" style="--d:2">
+        <li><span class="k">Longest flight</span><span class="v">Toronto → Delhi</span><span class="x">11,633 km</span></li>
+        <li><span class="k">Most flown route</span><span class="v">Ahmedabad ⇄ Delhi</span><span class="x">×5</span></li>
+        <li><span class="k">Busiest airport</span><span class="v">Toronto</span><span class="x">18 flights</span></li>
+      </ul>
+      <div class="block rise" style="--d:3">
+        <h2>Airlines <small>tap to filter</small></h2>
+        <p class="caption" id="caption">Showing all 38 flights.</p>
+        <ul class="bars">
+          <li><button type="button" data-airline="Air Canada" aria-pressed="false"><span>Air Canada</span><i style="--v:1.000"></i><b>7</b></button></li>
+          <li><button type="button" data-airline="Air India" aria-pressed="false"><span>Air India</span><i style="--v:1.000"></i><b>7</b></button></li>
+          <li><button type="button" data-airline="IndiGo" aria-pressed="false"><span>IndiGo</span><i style="--v:0.714"></i><b>5</b></button></li>
+          <li><button type="button" data-airline="Air France" aria-pressed="false"><span>Air France</span><i style="--v:0.571"></i><b>4</b></button></li>
+          <li><button type="button" data-airline="Emirates" aria-pressed="false"><span>Emirates</span><i style="--v:0.571"></i><b>4</b></button></li>
+          <li><button type="button" data-airline="American Airlines" aria-pressed="false"><span>American Airlines</span><i style="--v:0.286"></i><b>2</b></button></li>
+          <li><button type="button" data-airline="British Airways" aria-pressed="false"><span>British Airways</span><i style="--v:0.286"></i><b>2</b></button></li>
+          <li><button type="button" data-airline="Flair" aria-pressed="false"><span>Flair</span><i style="--v:0.286"></i><b>2</b></button></li>
+          <li><button type="button" data-airline="Porter" aria-pressed="false"><span>Porter</span><i style="--v:0.286"></i><b>2</b></button></li>
+          <li><button type="button" data-airline="AirAsia" aria-pressed="false"><span>AirAsia</span><i style="--v:0.143"></i><b>1</b></button></li>
+          <li><button type="button" data-airline="United" aria-pressed="false"><span>United</span><i style="--v:0.143"></i><b>1</b></button></li>
+          <li><button type="button" data-airline="Vistara" aria-pressed="false"><span>Vistara</span><i style="--v:0.143"></i><b>1</b></button></li>
+        </ul>
+      </div>
+      <div class="block rise" style="--d:4">
+        <h2>Flight log <small>hover or tap a flight</small></h2>
+        <ol class="log">
+          <li><button type="button" data-flight="0" aria-pressed="false">
+            <span class="i">01</span>
+            <span class="r">AMD<span class="to">→</span>DEL</span>
+            <span class="al">IndiGo</span>
+            <span class="c">Ahmedabad → Delhi</span>
+          </button></li>
+          <li><button type="button" data-flight="1" aria-pressed="false">
+            <span class="i">02</span>
+            <span class="r">DEL<span class="to">→</span>AMD</span>
+            <span class="al">IndiGo</span>
+            <span class="c">Delhi → Ahmedabad</span>
+          </button></li>
+          <li><button type="button" data-flight="2" aria-pressed="false">
+            <span class="i">03</span>
+            <span class="r">AMD<span class="to">→</span>BOM</span>
+            <span class="al">Vistara</span>
+            <span class="c">Ahmedabad → Mumbai</span>
+          </button></li>
+          <li><button type="button" data-flight="3" aria-pressed="false">
+            <span class="i">04</span>
+            <span class="r">BOM<span class="to">→</span>LON</span>
+            <span class="al">British Airways</span>
+            <span class="c">Mumbai → London</span>
+          </button></li>
+          <li><button type="button" data-flight="4" aria-pressed="false">
+            <span class="i">05</span>
+            <span class="r">LON<span class="to">→</span>YUL</span>
+            <span class="al">British Airways</span>
+            <span class="c">London → Montreal</span>
+          </button></li>
+          <li><button type="button" data-flight="5" aria-pressed="false">
+            <span class="i">06</span>
+            <span class="r">YUL<span class="to">→</span>DXB</span>
+            <span class="al">Emirates</span>
+            <span class="c">Montreal → Dubai</span>
+          </button></li>
+          <li><button type="button" data-flight="6" aria-pressed="false">
+            <span class="i">07</span>
+            <span class="r">DXB<span class="to">→</span>AMD</span>
+            <span class="al">Emirates</span>
+            <span class="c">Dubai → Ahmedabad</span>
+          </button></li>
+          <li><button type="button" data-flight="7" aria-pressed="false">
+            <span class="i">08</span>
+            <span class="r">AMD<span class="to">→</span>DXB</span>
+            <span class="al">Emirates</span>
+            <span class="c">Ahmedabad → Dubai</span>
+          </button></li>
+          <li><button type="button" data-flight="8" aria-pressed="false">
+            <span class="i">09</span>
+            <span class="r">DXB<span class="to">→</span>YUL</span>
+            <span class="al">Emirates</span>
+            <span class="c">Dubai → Montreal</span>
+          </button></li>
+          <li><button type="button" data-flight="9" aria-pressed="false">
+            <span class="i">10</span>
+            <span class="r">YYZ<span class="to">→</span>DEL</span>
+            <span class="al">Air India</span>
+            <span class="c">Toronto → Delhi</span>
+          </button></li>
+          <li><button type="button" data-flight="10" aria-pressed="false">
+            <span class="i">11</span>
+            <span class="r">DEL<span class="to">→</span>AMD</span>
+            <span class="al">Air India</span>
+            <span class="c">Delhi → Ahmedabad</span>
+          </button></li>
+          <li><button type="button" data-flight="11" aria-pressed="false">
+            <span class="i">12</span>
+            <span class="r">AMD<span class="to">→</span>DEL</span>
+            <span class="al">Air India</span>
+            <span class="c">Ahmedabad → Delhi</span>
+          </button></li>
+          <li><button type="button" data-flight="12" aria-pressed="false">
+            <span class="i">13</span>
+            <span class="r">DEL<span class="to">→</span>YYZ</span>
+            <span class="al">Air India</span>
+            <span class="c">Delhi → Toronto</span>
+          </button></li>
+          <li><button type="button" data-flight="13" aria-pressed="false">
+            <span class="i">14</span>
+            <span class="r">YYZ<span class="to">→</span>NYC</span>
+            <span class="al">American Airlines</span>
+            <span class="c">Toronto → New York City</span>
+          </button></li>
+          <li><button type="button" data-flight="14" aria-pressed="false">
+            <span class="i">15</span>
+            <span class="r">NYC<span class="to">→</span>YYZ</span>
+            <span class="al">American Airlines</span>
+            <span class="c">New York City → Toronto</span>
+          </button></li>
+          <li><button type="button" data-flight="15" aria-pressed="false">
+            <span class="i">16</span>
+            <span class="r">YYZ<span class="to">→</span>YYC</span>
+            <span class="al">Air Canada</span>
+            <span class="c">Toronto → Calgary</span>
+          </button></li>
+          <li><button type="button" data-flight="16" aria-pressed="false">
+            <span class="i">17</span>
+            <span class="r">YYC<span class="to">→</span>YYZ</span>
+            <span class="al">Air Canada</span>
+            <span class="c">Calgary → Toronto</span>
+          </button></li>
+          <li><button type="button" data-flight="17" aria-pressed="false">
+            <span class="i">18</span>
+            <span class="r">YYZ<span class="to">→</span>YEG</span>
+            <span class="al">Flair</span>
+            <span class="c">Toronto → Edmonton</span>
+          </button></li>
+          <li><button type="button" data-flight="18" aria-pressed="false">
+            <span class="i">19</span>
+            <span class="r">YEG<span class="to">→</span>YYZ</span>
+            <span class="al">Flair</span>
+            <span class="c">Edmonton → Toronto</span>
+          </button></li>
+          <li><button type="button" data-flight="19" aria-pressed="false">
+            <span class="i">20</span>
+            <span class="r">YYZ<span class="to">→</span>PAR</span>
+            <span class="al">Air France</span>
+            <span class="c">Toronto → Paris</span>
+          </button></li>
+          <li><button type="button" data-flight="20" aria-pressed="false">
+            <span class="i">21</span>
+            <span class="r">PAR<span class="to">→</span>BOM</span>
+            <span class="al">Air France</span>
+            <span class="c">Paris → Mumbai</span>
+          </button></li>
+          <li><button type="button" data-flight="21" aria-pressed="false">
+            <span class="i">22</span>
+            <span class="r">BOM<span class="to">→</span>AMD <span class="badge">Business</span></span>
+            <span class="al">Air India</span>
+            <span class="c">Mumbai → Ahmedabad</span>
+          </button></li>
+          <li><button type="button" data-flight="22" aria-pressed="false">
+            <span class="i">23</span>
+            <span class="r">AMD<span class="to">→</span>CCU</span>
+            <span class="al">IndiGo</span>
+            <span class="c">Ahmedabad → Kolkata</span>
+          </button></li>
+          <li><button type="button" data-flight="23" aria-pressed="false">
+            <span class="i">24</span>
+            <span class="r">CCU<span class="to">→</span>SIN</span>
+            <span class="al">IndiGo</span>
+            <span class="c">Kolkata → Singapore</span>
+          </button></li>
+          <li><button type="button" data-flight="24" aria-pressed="false">
+            <span class="i">25</span>
+            <span class="r">KUL<span class="to">→</span>AMD</span>
+            <span class="al">AirAsia</span>
+            <span class="c">Kuala Lumpur → Ahmedabad</span>
+          </button></li>
+          <li><button type="button" data-flight="25" aria-pressed="false">
+            <span class="i">26</span>
+            <span class="r">BDQ<span class="to">→</span>BOM</span>
+            <span class="al">Air India</span>
+            <span class="c">Vadodara → Mumbai</span>
+          </button></li>
+          <li><button type="button" data-flight="26" aria-pressed="false">
+            <span class="i">27</span>
+            <span class="r">BOM<span class="to">→</span>BDQ</span>
+            <span class="al">Air India</span>
+            <span class="c">Mumbai → Vadodara</span>
+          </button></li>
+          <li><button type="button" data-flight="27" aria-pressed="false">
+            <span class="i">28</span>
+            <span class="r">AMD<span class="to">→</span>DEL</span>
+            <span class="al">IndiGo</span>
+            <span class="c">Ahmedabad → Delhi</span>
+          </button></li>
+          <li><button type="button" data-flight="28" aria-pressed="false">
+            <span class="i">29</span>
+            <span class="r">DEL<span class="to">→</span>PAR</span>
+            <span class="al">Air France</span>
+            <span class="c">Delhi → Paris</span>
+          </button></li>
+          <li><button type="button" data-flight="29" aria-pressed="false">
+            <span class="i">30</span>
+            <span class="r">PAR<span class="to">→</span>YYZ</span>
+            <span class="al">Air France</span>
+            <span class="c">Paris → Toronto</span>
+          </button></li>
+          <li><button type="button" data-flight="30" aria-pressed="false">
+            <span class="i">31</span>
+            <span class="r">YYZ<span class="to">→</span>LAS</span>
+            <span class="al">Porter</span>
+            <span class="c">Toronto → Las Vegas</span>
+          </button></li>
+          <li><button type="button" data-flight="31" aria-pressed="false">
+            <span class="i">32</span>
+            <span class="r">LAS<span class="to">→</span>YYZ</span>
+            <span class="al">Porter</span>
+            <span class="c">Las Vegas → Toronto</span>
+          </button></li>
+          <li><button type="button" data-flight="32" aria-pressed="false">
+            <span class="i">33</span>
+            <span class="r">YYZ<span class="to">→</span>SEA</span>
+            <span class="al">Air Canada</span>
+            <span class="c">Toronto → Seattle</span>
+          </button></li>
+          <li><button type="button" data-flight="33" aria-pressed="false">
+            <span class="i">34</span>
+            <span class="r">YVR<span class="to">→</span>YYZ</span>
+            <span class="al">Air Canada</span>
+            <span class="c">Vancouver → Toronto</span>
+          </button></li>
+          <li><button type="button" data-flight="34" aria-pressed="false">
+            <span class="i">35</span>
+            <span class="r">YYZ<span class="to">→</span>SFO</span>
+            <span class="al">United</span>
+            <span class="c">Toronto → San Francisco</span>
+          </button></li>
+          <li><button type="button" data-flight="35" aria-pressed="false">
+            <span class="i">36</span>
+            <span class="r">SFO<span class="to">→</span>YYZ <span class="badge">Business</span></span>
+            <span class="al">Air Canada</span>
+            <span class="c">San Francisco → Toronto</span>
+          </button></li>
+          <li><button type="button" data-flight="36" aria-pressed="false">
+            <span class="i">37</span>
+            <span class="r">YYZ<span class="to">→</span>SFO</span>
+            <span class="al">Air Canada</span>
+            <span class="c">Toronto → San Francisco</span>
+          </button></li>
+          <li><button type="button" data-flight="37" aria-pressed="false">
+            <span class="i">38</span>
+            <span class="r">SFO<span class="to">→</span>YYZ</span>
+            <span class="al">Air Canada</span>
+            <span class="c">San Francisco → Toronto</span>
+          </button></li>
+        </ol>
+      </div>
+    </aside>
+  </main>
+  <script id="site-data" type="application/json">{"v":"4ced832b","airports":{"AMD":{"city":"Ahmedabad","country":"India","ll":[72.57,23.02]},"DEL":{"city":"Delhi","country":"India","ll":[77.21,28.61]},"BOM":{"city":"Mumbai","country":"India","ll":[72.88,19.08]},"LON":{"city":"London","country":"United Kingdom","ll":[-0.12,51.5]},"YUL":{"city":"Montreal","country":"Canada","ll":[-73.57,45.5]},"DXB":{"city":"Dubai","country":"United Arab Emirates","ll":[55.27,25.2]},"YYZ":{"city":"Toronto","country":"Canada","ll":[-79.38,43.65]},"NYC":{"city":"New York City","country":"United States","ll":[-74.01,40.71]},"YYC":{"city":"Calgary","country":"Canada","ll":[-114.07,51.05]},"YEG":{"city":"Edmonton","country":"Canada","ll":[-113.49,53.55]},"PAR":{"city":"Paris","country":"France","ll":[2.35,48.86]},"CCU":{"city":"Kolkata","country":"India","ll":[88.36,22.57]},"SIN":{"city":"Singapore","country":"Singapore","ll":[103.82,1.35]},"KUL":{"city":"Kuala Lumpur","country":"Malaysia","ll":[101.69,3.14]},"BDQ":{"city":"Vadodara","country":"India","ll":[73.18,22.31]},"LAS":{"city":"Las Vegas","country":"United States","ll":[-115.14,36.17]},"SEA":{"city":"Seattle","country":"United States","ll":[-122.33,47.61]},"YVR":{"city":"Vancouver","country":"Canada","ll":[-123.12,49.28]},"SFO":{"city":"San Francisco","country":"United States","ll":[-122.42,37.77]}},"flights":[{"from":"AMD","to":"DEL","airline":"IndiGo","km":776},{"from":"DEL","to":"AMD","airline":"IndiGo","km":776},{"from":"AMD","to":"BOM","airline":"Vistara","km":439},{"from":"BOM","to":"LON","airline":"British Airways","km":7191},{"from":"LON","to":"YUL","airline":"British Airways","km":5222},{"from":"YUL","to":"DXB","airline":"Emirates","km":10608},{"from":"DXB","to":"AMD","airline":"Emirates","km":1771},{"from":"AMD","to":"DXB","airline":"Emirates","km":1771},{"from":"DXB","to":"YUL","airline":"Emirates","km":10608},{"from":"YYZ","to":"DEL","airline":"Air India","km":11633},{"from":"DEL","to":"AMD","airline":"Air India","km":776},{"from":"AMD","to":"DEL","airline":"Air India","km":776},{"from":"DEL","to":"YYZ","airline":"Air India","km":11633},{"from":"YYZ","to":"NYC","airline":"American Airlines","km":550},{"from":"NYC","to":"YYZ","airline":"American Airlines","km":550},{"from":"YYZ","to":"YYC","airline":"Air Canada","km":2711},{"from":"YYC","to":"YYZ","airline":"Air Canada","km":2711},{"from":"YYZ","to":"YEG","airline":"Flair","km":2706},{"from":"YEG","to":"YYZ","airline":"Flair","km":2706},{"from":"YYZ","to":"PAR","airline":"Air France","km":6000},{"from":"PAR","to":"BOM","airline":"Air France","km":7009},{"from":"BOM","to":"AMD","airline":"Air India","cabin":"Business","km":439},{"from":"AMD","to":"CCU","airline":"IndiGo","km":1619},{"from":"CCU","to":"SIN","airline":"IndiGo","km":2891},{"from":"KUL","to":"AMD","airline":"AirAsia","km":3835},{"from":"BDQ","to":"BOM","airline":"Air India","km":361},{"from":"BOM","to":"BDQ","airline":"Air India","km":361},{"from":"AMD","to":"DEL","airline":"IndiGo","km":776},{"from":"DEL","to":"PAR","airline":"Air France","km":6587},{"from":"PAR","to":"YYZ","airline":"Air France","km":6000},{"from":"YYZ","to":"LAS","airline":"Porter","km":3135},{"from":"LAS","to":"YYZ","airline":"Porter","km":3135},{"from":"YYZ","to":"SEA","airline":"Air Canada","km":3325},{"from":"YVR","to":"YYZ","airline":"Air Canada","km":3359},{"from":"YYZ","to":"SFO","airline":"United","km":3644},{"from":"SFO","to":"YYZ","airline":"Air Canada","cabin":"Business","km":3644},{"from":"YYZ","to":"SFO","airline":"Air Canada","km":3644},{"from":"SFO","to":"YYZ","airline":"Air Canada","km":3644}]}</script>
+  <script type="module" src="/assets/flights.js?v=4ced832b"></script>
+</body>
+</html>
