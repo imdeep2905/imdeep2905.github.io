@@ -46,11 +46,11 @@ function frame(v) {
 }
 
 const markers = places.map((p, i) => {
-  const anchor = p.side === 'l' ? 'end' : 'start';
-  const dx = p.side === 'l' ? -11 : 11;
+  const L = { l: ['end', -11, 4], r: ['start', 11, 4], t: ['middle', 0, -11], b: ['middle', 0, 19] }[p.side];
+  const [anchor, dx, dy] = L;
   return `<g class="pin" data-id="${p.id}" data-x="${p.xy[0]}" data-y="${p.xy[1]}" data-zoom="${p.zoom}" style="--i:${i}">
       <circle class="ring" r="9"/><circle class="dot" r="4.5"/>
-      <text x="${dx}" y="4" text-anchor="${anchor}">${p.name}</text></g>`;
+      <text x="${dx}" y="${dy}" text-anchor="${anchor}">${p.name}</text></g>`;
 }).join('\n    ');
 
 const viewBtns = views.map((v, i) =>
