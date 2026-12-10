@@ -1,5 +1,7 @@
-// Every flight taken, in order. Edit this file and rebuild to update the Flights section.
-// cabin is optional (only note non-economy).
+// Every flight taken, in order.
+// To add a flight: add a row at the end of `flights` — f('FROM', 'TO', 'Airline') or
+// f('FROM', 'TO', 'Airline', 'Business') — using codes from `airports`. For a new airport, add a
+// line to `airports` (any short unique code works; ll = [longitude, latitude]).
 export const airports = {
   AMD: { city: 'Ahmedabad', country: 'India', ll: [72.57, 23.02] },
   DEL: { city: 'Delhi', country: 'India', ll: [77.21, 28.61] },

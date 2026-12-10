@@ -5,8 +5,8 @@ import crypto from 'crypto';
 import { build } from 'esbuild';
 import { geoDistance } from 'd3-geo';
 import { presimplify, simplify, quantile } from 'topojson-simplify';
-import { visited, places } from './places.mjs';
-import { airports, flights } from './flights.mjs';
+import placeRows from './data/places.mjs';
+import { airports, flights } from './data/flights.mjs';
 import * as pages from './src/pages.mjs';
 
 const at = (p) => new URL(p, import.meta.url).pathname;
@@ -25,7 +25,24 @@ const topo = (f, q) => {
 // Major lakes (Natural Earth, public domain), pre-extracted into data/lakes.json.
 const lakes = JSON.parse(fs.readFileSync(at('data/lakes.json'), 'utf8'));
 fs.writeFileSync(`${OUT}assets/world.json`, JSON.stringify({ lo: topo('countries-110m.json'), hi: topo('countries-50m.json', 0.04), lakes }));
-const visitedIds = Object.keys(visited).map(Number);
+
+
+// ---- Places: turn the simple rows into records, and work out which countries to highlight ----
+const ALIASES = { 'United States': 'United States of America', USA: 'United States of America', US: 'United States of America', UK: 'United Kingdom', UAE: 'United Arab Emirates', 'Czech Republic': 'Czechia' };
+const countryIds = new Map(JSON.parse(fs.readFileSync(at('node_modules/world-atlas/countries-50m.json'), 'utf8'))
+  .objects.countries.geometries.map((g) => [g.properties.name.toLowerCase(), +g.id]));
+const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const places = placeRows.map(([name, country, lat, lon], i) => {
+  if (typeof lat !== 'number' || typeof lon !== 'number' || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error(`data/places.mjs row ${i + 1} (${name}): expected [name, country, latitude, longitude]`);
+  return { id: slug(name), name, country, ll: [lon, lat] };
+});
+const dup = places.find((p, i) => places.findIndex((q) => q.id === p.id) !== i);
+if (dup) throw new Error(`data/places.mjs: "${dup.name}" is listed twice`);
+const visitedIds = [...new Set(places.map((p) => {
+  const id = countryIds.get((ALIASES[p.country] ?? p.country).toLowerCase());
+  if (id === undefined) throw new Error(`data/places.mjs: unknown country "${p.country}" for ${p.name}. Use the English name, or add it to ALIASES in build.mjs.`);
+  return id;
+}))];
 
 // ---- Fonts ----
 const font = (pkg, file, name) => fs.copyFileSync(at(`node_modules/${pkg}/files/${file}`), `${OUT}assets/fonts/${name}`);
@@ -47,7 +64,6 @@ for (const f of flights) {
   if (!airports[f.from] || !airports[f.to]) throw new Error(`Unknown airport in ${f.from} → ${f.to}`);
   f.km = km(airports[f.from].ll, airports[f.to].ll);
 }
-for (const p of places) if (!Object.values(visited).includes(p.country)) throw new Error(`${p.name}: add ${p.country} to visited`);
 let spread = 0;
 for (const a of places) for (const b of places) spread = Math.max(spread, km(a.ll, b.ll));
 const count = (arr) => arr.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map());
@@ -59,7 +75,7 @@ const [ra, rb] = routeN[0][0].split('-');
 const usedAirports = [...new Set(flights.flatMap((f) => [f.from, f.to]))];
 const s = {
   places: places.length,
-  countries: Object.keys(visited).length,
+  countries: visitedIds.length,
   spread: Math.round(spread),
   flights: flights.length,
   km: flights.reduce((t, f) => t + f.km, 0),

@@ -5,8 +5,9 @@ and **Flights** (every flight I've taken, drawn as arcs).
 
 ## Updating content
 
-- Places: `tools/places.mjs` (add the country to `visited` if it's new)
-- Flights and airports: `tools/flights.mjs`
+- **Places:** `tools/data/places.mjs`, one row per place: `['Name', 'Country', lat, lng]`
+  (paste coordinates straight from Google Maps). New countries are highlighted automatically.
+- **Flights and airports:** `tools/data/flights.mjs`, one `f('FROM', 'TO', 'Airline')` per flight.
 - Page copy and layout: `tools/src/pages.mjs`; styles: `tools/src/styles.css`; globe code: `tools/src/js/`
 
 Push to `master` and the **Deploy site** workflow builds the site and publishes it to `gh-pages`.
