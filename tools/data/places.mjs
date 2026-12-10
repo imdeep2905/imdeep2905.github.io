@@ -25,6 +25,7 @@ export default [
   ['Tadoussac', 'Canada', 48.14, -69.72],
   ['Vancouver', 'Canada', 49.28, -123.12],
   ['Whistler', 'Canada', 50.116, -122.957],
+  ['Lake Louise', 'Canada', 51.425, -116.177],
   ['Banff', 'Canada', 51.18, -115.57],
   ['Jasper', 'Canada', 52.873, -118.082],
   ['Calgary', 'Canada', 51.05, -114.07],
